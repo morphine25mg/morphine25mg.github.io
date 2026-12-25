@@ -20,12 +20,13 @@ h1 small{color:var(--mut);font-size:13px;font-weight:600;margin-left:6px}
 .panel.on{display:flex}
 label{display:block;color:var(--mut);font-size:14px;font-weight:700;margin:0 0 5px}
 .field{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#1bbdb4,var(--blue2));border-radius:16px;padding:4px 14px;min-height:60px}
-.field input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:28px;font-weight:700;padding:8px 0}
+.field input{flex:1;min-width:0;width:100%;background:transparent;border:0;outline:0;color:#fff;font-size:28px;font-weight:700;padding:8px 0}
 .field input::placeholder{color:rgba(255,255,255,.65);font-size:20px}
 .field .unit{color:#fff;font-size:19px;font-weight:700;white-space:nowrap}
 .field.white{background:#fff;border:2px solid var(--line)}
 .field.white input{color:var(--ink);font-size:23px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row>*{min-width:0}.grid2>*{min-width:0}
+.field select{background:transparent;border:0;outline:0;color:#fff;font-size:18px;font-weight:800;max-width:44%;text-align:right}.field select option{color:#173b3a}
 .result{background:var(--soft);border:2px solid #9fd8d2;border-radius:20px;padding:12px 14px;text-align:center}
 .result .cap{color:var(--mut);font-size:12px;font-weight:800;letter-spacing:2px}
 .result .big{color:var(--blue2);font-size:44px;font-weight:900;line-height:1.15}
@@ -55,7 +56,7 @@ label{display:block;color:var(--mut);font-size:14px;font-weight:700;margin:0 0 5
     <div><label>藥名</label>
       <div class="field white"><input id="dName" type="text" placeholder="輸入藥名"></div></div>
     <div><label>劑量（每支）</label>
-      <div class="field"><input id="dDose" type="number" inputmode="decimal" placeholder="0"><span class="unit">mg</span></div></div>
+      <div class="field"><input id="dDose" type="number" inputmode="decimal" placeholder="0"><select id="dUnit"><option value="mg" selected>mg ▾</option><option value="mEq">mEq ▾</option><option value="g">g ▾</option><option value="unit">unit ▾</option><option value="mcg">mcg ▾</option></select></div></div>
     <div><label>ml 數（每支）</label>
       <div class="field"><input id="dMl" type="number" inputmode="decimal" placeholder="0"><span class="unit">ml</span></div></div>
     <div><label>幾支</label>
@@ -71,8 +72,8 @@ label{display:block;color:var(--mut);font-size:14px;font-weight:700;margin:0 0 5
     <div class="row">
       <div><label>什麼藥</label>
         <div class="field white"><input id="iName" type="text" placeholder="藥名" value="Norepinephrine"></div></div>
-      <div><label>幾 mg</label>
-        <div class="field"><input id="iMg" type="number" inputmode="decimal" value="8"><span class="unit">mg</span></div></div>
+      <div><label>幾 mg（單位可選）</label>
+        <div class="field"><input id="iMg" type="number" inputmode="decimal" value="8"><select id="iUnit"><option value="mg" selected>mg ▾</option><option value="mEq">mEq ▾</option><option value="g">g ▾</option><option value="unit">unit ▾</option><option value="mcg">mcg ▾</option></select></div></div>
     </div>
     <div class="row">
       <div><label>泡在哪</label>
@@ -80,6 +81,13 @@ label{display:block;color:var(--mut);font-size:14px;font-weight:700;margin:0 0 5
       <div><label>泡幾 ml</label>
         <div class="field"><input id="iVol" type="number" inputmode="decimal" value="50"><span class="unit">ml</span></div></div>
     </div>
+    <div class="row">
+      <div><label>體重</label>
+        <div class="field"><input id="iWt" type="number" inputmode="decimal" value="70"><span class="unit">kg</span></div></div>
+      <div><label>Dose 劑量</label>
+        <div class="field"><input id="iDose" type="number" inputmode="decimal" value="0.4"><select id="iDoseUnit"><option value="mcg/kg/min" selected>mcg/kg/min ▾</option><option value="mcg/kg/hr">mcg/kg/hr ▾</option><option value="ng/kg/min">ng/kg/min ▾</option><option value="mg/hr">mg/hr ▾</option><option value="mcg/min">mcg/min ▾</option><option value="unit/hr">unit/hr ▾</option><option value="mEq/hr">mEq/hr ▾</option></select></div></div>
+    </div>
+    <div class="info" id="iConc" style="font-weight:700"></div>
     <div>
       <label style="font-size:16px;color:var(--ink)">IV with pump run</label>
       <div class="result">
@@ -125,29 +133,62 @@ document.querySelector(".tabs").addEventListener("click",e=>{
 function dCalc(){
   const name=$("dName").value.trim(),dose=num("dDose"),ml=num("dMl"),cnt=num("dCount");
   if(dose==null||ml==null||!ml){$("dResult").textContent="填劑量與 ml 數，立刻算給你看";return}
-  const conc=dose/ml, c=cnt||1;
+  const conc=dose/ml, c=cnt||1, u=$("dUnit").value;
   $("dResult").innerHTML=
-    `${name?`<b>${name}</b>　`:""}每 ml <b>${fmt(conc,3)} mg/ml</b><br>`+
-    `${fmt(c,2)} 支共 <b>${fmt(dose*c,3)} mg</b> ／ <b>${fmt(ml*c,2)} ml</b><br>`+
-    `抽 1 ml ＝ <b>${fmt(conc,3)} mg</b>　・　要 1 mg 抽 <b>${fmt(1/conc,3)} ml</b>`;
+    `${name?`<b>${name}</b>　`:""}每 ml <b>${fmt(conc,3)} ${u}/ml</b><br>`+
+    `${fmt(c,2)} 支共 <b>${fmt(dose*c,3)} ${u}</b> ／ <b>${fmt(ml*c,2)} ml</b><br>`+
+    `抽 1 ml ＝ <b>${fmt(conc,3)} ${u}</b>　・　要 1 ${u} 抽 <b>${fmt(1/conc,3)} ml</b>`;
 }
-["dName","dDose","dMl","dCount"].forEach(id=>$(id).addEventListener("input",dCalc));
+["dName","dDose","dMl","dCount","dUnit"].forEach(id=>$(id).addEventListener("input",dCalc));
 dCalc();
 
-/* 點滴計算：什麼藥/幾mg、泡在哪/泡幾ml、IV with pump run（框框可填，互動計算） */
-function iCalc(){
-  const name=$("iName").value.trim(),mg=num("iMg"),fluid=$("iFluid").value.trim(),vol=num("iVol"),rate=num("iRate");
-  if(mg==null||!vol){$("iInfo").textContent="填幾 mg 與泡幾 ml，立刻算濃度";return}
-  const conc=mg/vol; // mg/ml
-  let s=`${name?`<b>${name}</b> `:""}${fmt(mg,3)} mg in ${fluid?fluid+" ":""}${fmt(vol,1)} ml<br>濃度 <b>${fmt(conc,4)} mg/ml</b>（${fmt(conc*1000,1)} mcg/ml）`;
+/* 點滴計算：什麼藥/幾mg、泡在哪/泡幾ml、體重、Dose、IV with pump run 全部互動 */
+const toMcg=(v,u)=>u==="g"?v*1e6:u==="mg"?v*1000:u==="mcg"?v:null;
+function iConc(){const amt=num("iMg"),vol=num("iVol");if(amt==null||!vol)return null;
+  return{perMl:amt/vol,unit:$("iUnit").value,mcgMl:toMcg(amt,$("iUnit").value)==null?null:toMcg(amt,$("iUnit").value)/vol}}
+function dosePerHr(){const d=num("iDose"),wt=num("iWt"),u=$("iDoseUnit").value;if(d==null)return null;
+  // 回傳 {mcgHr} 或 {unitHr,unit}
+  switch(u){case"mcg/kg/min":return wt==null?null:{mcgHr:d*wt*60};
+  case"mcg/kg/hr":return wt==null?null:{mcgHr:d*wt};
+  case"ng/kg/min":return wt==null?null:{mcgHr:d/1000*wt*60};
+  case"mg/hr":return{mcgHr:d*1000};case"mcg/min":return{mcgHr:d*60};
+  case"unit/hr":return{unitHr:d,unit:"unit"};case"mEq/hr":return{unitHr:d,unit:"mEq"}}}
+function setDoseFromRate(rate){const c=iConc(),wt=num("iWt"),u=$("iDoseUnit").value;if(!c||rate==null)return;
+  let d=null;
+  if(u==="unit/hr"||u==="mEq/hr"){if(c.unit===(u==="unit/hr"?"unit":"mEq"))d=rate*c.perMl}
+  else if(c.mcgMl!=null){const mcgHr=rate*c.mcgMl;
+    d=u==="mcg/kg/min"&&wt?mcgHr/(wt*60):u==="mcg/kg/hr"&&wt?mcgHr/wt:u==="ng/kg/min"&&wt?mcgHr*1000/(wt*60):u==="mg/hr"?mcgHr/1000:u==="mcg/min"?mcgHr/60:null}
+  if(d!=null)$("iDose").value=fmt(d,4)}
+function iCalc(fromRate){
+  const name=$("iName").value.trim(),amt=num("iMg"),fluid=$("iFluid").value.trim(),vol=num("iVol");
+  const c=iConc();
+  $("iConc").innerHTML=c?`濃度 <b>${fmt(c.perMl,4)} ${c.unit}/ml</b>${c.mcgMl!=null&&c.unit!=="mcg"?`（${fmt(c.mcgMl,1)} mcg/ml）`:""}`:"";
+  if(!c){$("iInfo").textContent="填幾 mg 與泡幾 ml，立刻算濃度";return}
+  if(fromRate){setDoseFromRate(num("iRate"))}
+  else{const ph=dosePerHr();let rate=null;
+    if(ph&&ph.mcgHr!=null&&c.mcgMl)rate=ph.mcgHr/c.mcgMl;
+    else if(ph&&ph.unitHr!=null&&c.unit===ph.unit)rate=ph.unitHr/c.perMl;
+    if(rate!=null)$("iRate").value=fmt(rate,2)}
+  const rate=num("iRate");
+  let s=`${name?`<b>${name}</b> `:""}${fmt(amt,3)} ${c.unit} in ${fluid?fluid+" ":""}${fmt(vol,1)} ml`;
   if(rate!=null&&rate>0){
-    s+=`<br>run <b>${fmt(rate,2)} ml/h</b> ＝ <b>${fmt(conc*rate,4)} mg/h</b>（${fmt(conc*rate*1000/60,2)} mcg/min）`+
-       `<br>這一袋約跑 <b>${fmt(vol/rate,2)} 小時</b>`;
+    const hrs=vol/rate,finish=new Date(Date.now()+hrs*3600e3);
+    const day=finish.toDateString()===new Date().toDateString()?"今天":
+      finish.toDateString()===new Date(Date.now()+86400e3).toDateString()?"明天":
+      `${finish.getMonth()+1}/${finish.getDate()}`;
+    const hh=String(finish.getHours()).padStart(2,"0"),mm=String(finish.getMinutes()).padStart(2,"0");
+    s+=`<br>run <b>${fmt(rate,2)} ml/h</b> ＝ <b>${fmt(c.perMl*rate,4)} ${c.unit}/h</b>`+
+       (c.mcgMl!=null?`（${fmt(c.mcgMl*rate/60,2)} mcg/min）`:"")+
+       `<br>這一袋約滴 <b>${fmt(hrs,2)} 小時</b>，預計 <b>${day} ${hh}:${mm}</b> 滴完`;
   }
   $("iInfo").innerHTML=s;
 }
-["iName","iMg","iFluid","iVol","iRate"].forEach(id=>$(id).addEventListener("input",iCalc));
-iCalc();
+["iName","iMg","iFluid","iVol","iWt","iDose"].forEach(id=>$(id).addEventListener("input",()=>iCalc(false)));
+$("iUnit").addEventListener("change",()=>iCalc(false));
+$("iDoseUnit").addEventListener("change",()=>iCalc(true)); // 換劑量單位保持流速、換算劑量
+$("iRate").addEventListener("input",()=>iCalc(true));
+setInterval(()=>{if(document.querySelector("#infusion").classList.contains("on"))iCalc(true)},60000); // 每分鐘更新預計滴完時間
+iCalc(false);
 
 /* 酸鹼值 */
 function aCalc(){
