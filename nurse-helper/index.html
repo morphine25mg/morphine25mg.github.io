@@ -4,285 +4,192 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>護理師小工具</title>
-<meta name="description" content="護理師小幫手：點滴計算器、藥物計算器、血液氣體分析，繁體中文版。">
+<meta name="description" content="護理師小幫手：藥物計算、點滴計算、酸鹼值，繁體中文版。">
 <style>
-:root{--blue:#1e9bf0;--blue2:#0b84e6;--ink:#14202b;--mut:#7a8794;--bg:#f4f8fc;--card:#fff;--line:#dbe9f5;--soft:#eaf5fe;--teal:#00a7a1;--red:#e5484d;--amber:#b7791f}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink)}
-.wrap{max-width:560px;margin:0 auto;padding:28px 18px 90px}
-h1{font-size:42px;line-height:1.08;margin:8px 0 8px;letter-spacing:-.5px}
-.sub{color:var(--mut);font-size:17px;line-height:1.5;margin:0 0 22px}
-.nav{display:grid;gap:14px;margin:18px 0 26px}
-.nav a{display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,#35a9f5,var(--blue2));color:#fff;text-decoration:none;border-radius:22px;padding:22px 20px;font-size:24px;font-weight:800;box-shadow:0 10px 24px rgba(11,132,230,.22)}
-.nav a small{display:block;font-size:14px;font-weight:600;opacity:.88;margin-top:3px}
-.nav .ico{font-size:30px}
-section{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:24px 18px 22px;margin:22px 0;box-shadow:0 8px 28px rgba(20,60,100,.06);scroll-margin-top:14px}
-h2{font-size:30px;margin:0 0 6px}h2 .en{color:var(--mut);font-size:15px;font-weight:600}
-.hint{color:var(--mut);font-size:14px;line-height:1.55;margin:0 0 16px}
-label{display:block;color:var(--mut);font-size:15px;font-weight:700;margin:16px 0 7px}
-.field{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#35a9f5,var(--blue2));border-radius:18px;padding:6px 16px;min-height:72px}
-.field input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:34px;font-weight:700;padding:10px 0}
-.field input::placeholder{color:rgba(255,255,255,.65)}
-.field .unit{color:#fff;font-size:24px;font-weight:700;white-space:nowrap}
-.field select{background:transparent;border:0;outline:0;color:#fff;font-size:22px;font-weight:800;max-width:46%}
-.field select option{color:#14202b}
-.field.white{background:#fff;border:2px solid var(--line)}.field.white input{color:var(--ink);font-size:24px}.field.white input::placeholder{color:#b7c3cf}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media(max-width:430px){.row{grid-template-columns:1fr 1fr;gap:9px}.field input{font-size:27px}.field .unit{font-size:18px}.field select{font-size:17px}h1{font-size:36px}}
-.conc{text-align:right;color:var(--mut);font-weight:700;margin-top:7px;font-size:15px}
-.seg{display:flex;background:var(--soft);border-radius:999px;padding:5px;gap:4px;margin:10px 0 4px;flex-wrap:wrap}
-.seg button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 6px;font-size:15px;font-weight:800;color:var(--mut);cursor:pointer;white-space:nowrap}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.10)}
-.result{background:var(--soft);border:2px solid #c9e5fb;border-radius:24px;padding:18px;text-align:center;margin-top:20px}
-.result .cap{color:var(--mut);font-size:13px;font-weight:800;letter-spacing:2px}
-.result .big{color:var(--blue2);font-size:56px;font-weight:900;line-height:1.15}
-.result .big small{color:var(--mut);font-size:24px}
-.formula{color:var(--mut);text-align:center;font-size:15px;line-height:1.6;margin-top:12px;word-break:break-word}
-.formula b{color:var(--ink)}
-.note{background:#fff8e6;border:1px solid #f2dfae;color:#7a5b12;border-radius:16px;padding:12px 14px;font-size:13.5px;line-height:1.6;margin-top:18px}
-.verdict{font-size:25px;font-weight:900;line-height:1.35;margin:6px 0}
-.pill{display:inline-block;border:1.5px solid var(--teal);color:#00736e;border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px}
-.pill.red{border-color:var(--red);color:var(--red)}.pill.amber{border-color:var(--amber);color:var(--amber)}
-.kv{display:grid;grid-template-columns:1fr auto;gap:8px 14px;font-size:16px;margin-top:14px;text-align:left}
-.kv div:nth-child(even){font-weight:800;text-align:right}
-footer{color:var(--mut);font-size:13px;line-height:1.7;text-align:center;padding:8px 6px 0}
-.top{position:fixed;right:16px;bottom:18px;background:var(--ink);color:#fff;text-decoration:none;border-radius:999px;padding:12px 16px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+:root{--blue:#1e9bf0;--blue2:#0b84e6;--ink:#14202b;--mut:#7a8794;--bg:#f4f8fc;--line:#dbe9f5;--soft:#eaf5fe;--teal:#00736e;--red:#e5484d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;background:var(--bg);color:var(--ink);overflow:hidden}
+.app{max-width:560px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:14px 16px calc(12px + env(safe-area-inset-bottom))}
+h1{font-size:26px;margin:2px 0 10px;letter-spacing:-.3px}
+h1 small{color:var(--mut);font-size:13px;font-weight:600;margin-left:6px}
+.tabs{display:flex;background:var(--soft);border-radius:999px;padding:5px;gap:4px;flex:none}
+.tabs button{flex:1;border:0;background:transparent;border-radius:999px;padding:12px 2px;font-size:17px;font-weight:800;color:var(--mut);cursor:pointer}
+.tabs button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.panel{display:none;flex:1;min-height:0;flex-direction:column;justify-content:space-evenly;padding:6px 0 0}
+.panel.on{display:flex}
+label{display:block;color:var(--mut);font-size:14px;font-weight:700;margin:0 0 5px}
+.field{display:flex;align-items:center;gap:8px;background:linear-gradient(180deg,#35a9f5,var(--blue2));border-radius:16px;padding:4px 14px;min-height:60px}
+.field input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font-size:28px;font-weight:700;padding:8px 0}
+.field input::placeholder{color:rgba(255,255,255,.65);font-size:20px}
+.field .unit{color:#fff;font-size:19px;font-weight:700;white-space:nowrap}
+.field.white{background:#fff;border:2px solid var(--line)}
+.field.white input{color:var(--ink);font-size:23px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result{background:var(--soft);border:2px solid #c9e5fb;border-radius:20px;padding:12px 14px;text-align:center}
+.result .cap{color:var(--mut);font-size:12px;font-weight:800;letter-spacing:2px}
+.result .big{color:var(--blue2);font-size:44px;font-weight:900;line-height:1.15}
+.result .big small{color:var(--mut);font-size:20px}
+.result input{width:150px;border:0;background:transparent;outline:0;color:var(--blue2);font-size:44px;font-weight:900;text-align:center;padding:0}
+.info{color:var(--mut);text-align:center;font-size:15px;line-height:1.55}
+.info b{color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .field{min-height:54px}.grid2 .field input{font-size:24px}.grid2 .field .unit{font-size:14px}
+.verdict{font-size:21px;font-weight:900;line-height:1.3}
+.pill{display:inline-block;border:1.5px solid var(--teal);color:var(--teal);border-radius:999px;padding:3px 11px;font-weight:800;font-size:13px}
+.pill.red{border-color:var(--red);color:var(--red)}
+.note{color:var(--mut);font-size:11.5px;text-align:center;line-height:1.5;flex:none;padding-top:6px}
 </style>
 </head>
 <body>
-<div class="wrap" id="top">
-  <h1>護理師小工具</h1>
-  <p class="sub">輸入劑量，流速立刻出現。三個工具，繁體中文版，欄位互相連動。</p>
-  <nav class="nav">
-    <a href="#infusion"><span class="ico">💧</span><span>點滴計算器<small>體重・稀釋・劑量 ⇄ ml/h</small></span></a>
-    <a href="#drug"><span class="ico">💊</span><span>藥物計算器<small>醫生開多少 mg ＝ 抽多少 ml</small></span></a>
-    <a href="#abg"><span class="ico">🩸</span><span>血液氣體分析<small>ABG 酸鹼判讀・Anion Gap</small></span></a>
+<div class="app">
+  <h1>護理師小工具<small>護理師小幫手</small></h1>
+  <nav class="tabs">
+    <button data-p="drug" class="on">藥物計算</button>
+    <button data-p="infusion">點滴計算</button>
+    <button data-p="abg">酸鹼值</button>
   </nav>
 
-  <!-- 點滴計算器 -->
-  <section id="infusion">
-    <h2>點滴計算器 <span class="en">Infusion</span></h2>
-    <p class="hint">例：Norepinephrine 8 mg in 50 ml，病人 70 kg。改劑量，流速跟著變；改流速，劑量也跟著變。</p>
-    <label>藥物名稱（選填）</label>
-    <div class="field white"><input id="iName" type="text" placeholder="例：Norepinephrine" value="Norepinephrine"></div>
-    <label>體重 Weight</label>
-    <div class="field"><input id="iWt" type="number" inputmode="decimal" value="70"><span class="unit">kg</span></div>
-    <label>稀釋 Dilution（藥量 ／ 總量）</label>
-    <div class="row">
-      <div class="field"><input id="iAmt" type="number" inputmode="decimal" value="8">
-        <select id="iAmtUnit"><option value="mg" selected>mg</option><option value="mcg">mcg</option><option value="g">g</option></select></div>
-      <div class="field"><input id="iVol" type="number" inputmode="decimal" value="50"><span class="unit">ml</span></div>
-    </div>
-    <div class="conc" id="iConc">0.16 mg/ml</div>
-    <label>劑量 Dose</label>
-    <div class="field"><input id="iDose" type="number" inputmode="decimal" value="0.4"></div>
-    <div class="seg" id="iDoseUnits">
-      <button data-u="mcg/kg/min" class="on">mcg/kg/min</button>
-      <button data-u="mcg/kg/hr">mcg/kg/hr</button>
-      <button data-u="ng/kg/min">ng/kg/min</button>
-      <button data-u="mg/hr">mg/hr</button>
-      <button data-u="mcg/min">mcg/min</button>
-    </div>
+  <!-- 藥物計算（預設） -->
+  <section class="panel on" id="drug">
+    <div><label>藥名</label>
+      <div class="field white"><input id="dName" type="text" placeholder="輸入藥名"></div></div>
+    <div><label>劑量（每支）</label>
+      <div class="field"><input id="dDose" type="number" inputmode="decimal" placeholder="0"><span class="unit">mg</span></div></div>
+    <div><label>ml 數（每支）</label>
+      <div class="field"><input id="dMl" type="number" inputmode="decimal" placeholder="0"><span class="unit">ml</span></div></div>
+    <div><label>幾支</label>
+      <div class="field"><input id="dCount" type="number" inputmode="decimal" value="1"><span class="unit">支</span></div></div>
     <div class="result">
-      <div class="cap">輸注流速 INFUSION RATE（可直接改）</div>
-      <div class="big"><input id="iRate" type="number" inputmode="decimal" value="10.50" style="width:190px;border:0;background:transparent;outline:0;color:var(--blue2);font-size:56px;font-weight:900;text-align:center"> <small>ml/h</small></div>
+      <div class="cap">計算結果</div>
+      <div class="info" id="dResult" style="font-size:17px">填劑量與 ml 數，立刻算給你看</div>
     </div>
-    <div class="formula" id="iFormula"></div>
   </section>
 
-  <!-- 藥物計算器 -->
-  <section id="drug">
-    <h2>藥物計算器 <span class="en">Drug</span></h2>
-    <p class="hint">先填藥品規格與稀釋，再輸入醫生開的劑量，立刻知道要抽（或給）多少 ml；反過來改 ml，也會換算回劑量。</p>
-    <label>藥物名稱（自己輸入）</label>
-    <div class="field white"><input id="dName" type="text" placeholder="例：Dopamine"></div>
-    <label>每支規格（amp / vial）</label>
+  <!-- 點滴計算 -->
+  <section class="panel" id="infusion">
     <div class="row">
-      <div class="field"><input id="dStockAmt" type="number" inputmode="decimal" placeholder="200">
-        <select id="dStockUnit"><option value="mg" selected>mg</option><option value="g">g</option><option value="mEq">mEq</option><option value="mcg">mcg</option></select></div>
-      <div class="field"><input id="dStockVol" type="number" inputmode="decimal" placeholder="5"><span class="unit">ml/支</span></div>
+      <div><label>什麼藥</label>
+        <div class="field white"><input id="iName" type="text" placeholder="藥名" value="Norepinephrine"></div></div>
+      <div><label>幾 mg</label>
+        <div class="field"><input id="iMg" type="number" inputmode="decimal" value="8"><span class="unit">mg</span></div></div>
     </div>
-    <div class="seg" id="dForm"><button data-f="amp" class="on">amp 安瓿</button><button data-f="vial">vial 小瓶</button></div>
-    <label>加入支數</label>
-    <div class="field"><input id="dCount" type="number" inputmode="decimal" value="1"><span class="unit" id="dCountUnit">amp</span></div>
-    <label>稀釋液量（加入的溶液，選填）</label>
-    <div class="field"><input id="dDiluent" type="number" inputmode="decimal" placeholder="0"><span class="unit">ml</span></div>
-    <div class="conc" id="dConc">每 ml 濃度：—</div>
-    <label>醫生開的劑量（改這裡，ml 跟著變）</label>
-    <div class="field"><input id="dOrder" type="number" inputmode="decimal" placeholder="例：50">
-      <select id="dOrderUnit"><option value="mg" selected>mg</option><option value="g">g</option><option value="mEq">mEq</option><option value="mcg">mcg</option></select></div>
-    <div class="result">
-      <div class="cap">要抽／給的量（可直接改，劑量跟著變）</div>
-      <div class="big"><input id="dMl" type="number" inputmode="decimal" placeholder="—" style="width:190px;border:0;background:transparent;outline:0;color:var(--blue2);font-size:56px;font-weight:900;text-align:center"> <small>ml</small></div>
+    <div class="row">
+      <div><label>泡在哪</label>
+        <div class="field white"><input id="iFluid" type="text" placeholder="例：NS" value="NS"></div></div>
+      <div><label>泡幾 ml</label>
+        <div class="field"><input id="iVol" type="number" inputmode="decimal" value="50"><span class="unit">ml</span></div></div>
     </div>
-    <div class="formula" id="dFormula"></div>
+    <div>
+      <label style="font-size:16px;color:var(--ink)">IV with pump run</label>
+      <div class="result">
+        <div class="big"><input id="iRate" type="number" inputmode="decimal" value="10.5"> <small>ml/h</small></div>
+      </div>
+    </div>
+    <div class="info" id="iInfo"></div>
   </section>
 
-  <!-- 血液氣體分析 -->
-  <section id="abg">
-    <h2>血液氣體分析 <span class="en">ABG</span></h2>
-    <p class="hint">動脈血液氣體與 Anion Gap 判讀，整合 Winter's 代償公式、混合型失衡偵測與白蛋白校正陰離子間隙。</p>
-    <div class="seg" id="aMode">
-      <button data-m="read" class="on">直接判讀</button>
-      <button data-m="hco3">反推 HCO₃⁻</button>
-      <button data-m="ph">反推 pH</button>
+  <!-- 酸鹼值 -->
+  <section class="panel" id="abg">
+    <div class="grid2">
+      <div><label>pH（7.35–7.45）</label><div class="field"><input id="aPh" type="number" inputmode="decimal" step="0.01" value="7.28"></div></div>
+      <div><label>PaCO₂（35–45）</label><div class="field"><input id="aCo2" type="number" inputmode="decimal" value="26"><span class="unit">mmHg</span></div></div>
+      <div><label>HCO₃⁻（22–26）</label><div class="field"><input id="aHco3" type="number" inputmode="decimal" value="12"><span class="unit">mEq/L</span></div></div>
+      <div><label>Na⁺（選填）</label><div class="field"><input id="aNa" type="number" inputmode="decimal" value="140"></div></div>
+      <div><label>Cl⁻（選填）</label><div class="field"><input id="aCl" type="number" inputmode="decimal" value="102"></div></div>
+      <div><label>白蛋白（選填）</label><div class="field"><input id="aAlb" type="number" inputmode="decimal" step="0.1" value="4.0"><span class="unit">g/dL</span></div></div>
     </div>
-    <label>pH（7.35–7.45）</label>
-    <div class="field"><input id="aPh" type="number" inputmode="decimal" step="0.01" value="7.28"></div>
-    <label>PaCO₂（mmHg，35–45）</label>
-    <div class="field"><input id="aCo2" type="number" inputmode="decimal" value="26"><span class="unit">mmHg</span></div>
-    <label>HCO₃⁻（mEq/L，22–26）</label>
-    <div class="field"><input id="aHco3" type="number" inputmode="decimal" value="12"><span class="unit">mEq/L</span></div>
-    <label>（選填）Na⁺（mEq/L）</label>
-    <div class="field"><input id="aNa" type="number" inputmode="decimal" value="140"><span class="unit">mEq/L</span></div>
-    <label>（選填）Cl⁻（mEq/L）</label>
-    <div class="field"><input id="aCl" type="number" inputmode="decimal" value="102"><span class="unit">mEq/L</span></div>
-    <label>（選填）Albumin 白蛋白（g/dL）</label>
-    <div class="field"><input id="aAlb" type="number" inputmode="decimal" step="0.1" value="4.0"><span class="unit">g/dL</span></div>
     <div class="result" style="text-align:left">
-      <span class="pill" id="aPill">—</span> <span style="float:right;color:var(--mut);font-weight:700" id="aComp"></span>
+      <span class="pill" id="aPill">—</span> <span style="float:right;color:var(--mut);font-weight:700;font-size:13px" id="aComp"></span>
       <div class="verdict" id="aVerdict">輸入數值後自動判讀</div>
-      <div id="aExplain" style="line-height:1.65;color:#3c4a57"></div>
-      <div class="kv" id="aKv"></div>
+      <div class="info" id="aInfo" style="text-align:left"></div>
     </div>
   </section>
 
-  <div class="note">⚠️ 本工具僅供臨床輔助計算與教學參考，不能取代醫囑與臨床判斷。給藥前請務必再次核對藥品規格、稀釋方式與劑量（雙人核對）。</div>
-  <footer>護理師小幫手・護理師小工具<br>點滴計算器｜藥物計算器｜血液氣體分析</footer>
+  <div class="note">輔助計算工具，給藥前請再核對醫囑與藥品規格（雙人核對）</div>
 </div>
-<a class="top" href="#top">↑ 目錄</a>
 
 <script>
 const $=id=>document.getElementById(id);
 const num=id=>{const v=parseFloat($(id).value);return isNaN(v)?null:v};
-const fmt=(v,d=2)=>v==null||!isFinite(v)?"—":(Math.round(v*10**d)/10**d).toLocaleString("zh-TW",{minimumFractionDigits:0,maximumFractionDigits:d});
+const fmt=(v,d=2)=>v==null||!isFinite(v)?"—":(Math.round(v*10**d)/10**d).toLocaleString("zh-TW",{maximumFractionDigits:d});
 
-/* ---------- 點滴計算器 ---------- */
-let iUnit="mcg/kg/min";
-const toMcg=(v,u)=>u==="g"?v*1e6:u==="mg"?v*1000:v; // mcg
-function iConcMcgMl(){const a=num("iAmt"),vol=num("iVol");if(a==null||!vol)return null;return toMcg(a,$("iAmtUnit").value)/vol}
-function doseToMcgHr(dose){const wt=num("iWt");
-  switch(iUnit){case"mcg/kg/min":return wt==null?null:dose*wt*60;
-  case"mcg/kg/hr":return wt==null?null:dose*wt;
-  case"ng/kg/min":return wt==null?null:dose/1000*wt*60;
-  case"mg/hr":return dose*1000;
-  case"mcg/min":return dose*60}}
-function mcgHrToDose(m){const wt=num("iWt");
-  switch(iUnit){case"mcg/kg/min":return wt?m/(wt*60):null;
-  case"mcg/kg/hr":return wt?m/wt:null;
-  case"ng/kg/min":return wt?m*1000/(wt*60):null;
-  case"mg/hr":return m/1000;
-  case"mcg/min":return m/60}}
-function iShowConc(){const c=iConcMcgMl();
-  $("iConc").textContent=c==null?"濃度：—":(c>=1000?fmt(c/1000,4)+" mg/ml":fmt(c,2)+" mcg/ml")+"（"+fmt(c,1)+" mcg/ml）"}
-function iFromDose(){iShowConc();const c=iConcMcgMl(),d=num("iDose");
-  if(c&&d!=null){const r=doseToMcgHr(d)/c;$("iRate").value=fmt(r,2)}iFormula()}
-function iFromRate(){iShowConc();const c=iConcMcgMl(),r=num("iRate");
-  if(c&&r!=null){const d=mcgHrToDose(r*c);if(d!=null)$("iDose").value=fmt(d,4)}iFormula()}
-function iFormula(){const c=iConcMcgMl(),d=num("iDose"),wt=num("iWt"),r=num("iRate");
-  $("iFormula").innerHTML=(c&&d!=null&&r!=null)?
-   `<b>${fmt(d,4)}</b> ${iUnit}${iUnit.includes("/kg")&&wt!=null?` × ${fmt(wt,1)} kg`:""}${iUnit.endsWith("/min")?" × 60 min":""} ÷ ${fmt(c,1)} mcg/ml ＝ <b>${fmt(r,2)} ml/h</b>`:""}
-["iWt","iAmt","iVol"].forEach(id=>$(id).addEventListener("input",iFromDose));
-$("iAmtUnit").addEventListener("change",iFromDose);
-$("iDose").addEventListener("input",iFromDose);
-$("iRate").addEventListener("input",iFromRate);
-$("iDoseUnits").addEventListener("click",e=>{if(e.target.tagName!=="BUTTON")return;
-  document.querySelectorAll("#iDoseUnits button").forEach(b=>b.classList.toggle("on",b===e.target));
-  iUnit=e.target.dataset.u;iFromRate()}); // 換單位時保持流速、換算劑量
-iFromDose();
+/* 選單切換 */
+document.querySelector(".tabs").addEventListener("click",e=>{
+  if(e.target.tagName!=="BUTTON")return;
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b===e.target));
+  document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===e.target.dataset.p));
+});
 
-/* ---------- 藥物計算器 ---------- */
-// 以 mg 為基準換算（mEq 無法與 mg 互換，獨立處理）
-const toMg=(v,u)=>u==="g"?v*1000:u==="mcg"?v/1000:u==="mg"?v:null;
-const fromMg=(v,u)=>u==="g"?v/1000:u==="mcg"?v*1000:u==="mg"?v:null;
-function dSetup(){const amt=num("dStockAmt"),vol=num("dStockVol"),cnt=num("dCount")||1,dil=num("dDiluent")||0;
-  if(amt==null||!vol)return null;
-  const totalVol=vol*cnt+dil, unit=$("dStockUnit").value;
-  return{totalAmt:amt*cnt,totalVol,unit,conc:amt*cnt/totalVol}} // conc: unit/ml
-function dShow(){const s=dSetup();
-  $("dConc").textContent=s?`總量 ${fmt(s.totalAmt,3)} ${s.unit} ／ 總體積 ${fmt(s.totalVol,2)} ml　→　每 ml 濃度 ${fmt(s.conc,4)} ${s.unit}/ml`:"每 ml 濃度：—";
-  return s}
-function dOrderInStockUnit(){const s=dSetup(),o=num("dOrder");if(!s||o==null)return null;
-  const ou=$("dOrderUnit").value;
-  if(ou===s.unit)return o;
-  if(ou==="mEq"||s.unit==="mEq")return null; // mEq 與重量單位不可直接互換
-  return fromMg(toMg(o,ou),s.unit)}
-function dFromOrder(){const s=dShow(),o=dOrderInStockUnit();
-  if(s&&o!=null)$("dMl").value=fmt(o/s.conc,3);dFormula()}
-function dFromMl(){const s=dShow(),ml=num("dMl");
-  if(s&&ml!=null){const amt=ml*s.conc,ou=$("dOrderUnit").value;
-    if(ou===s.unit)$("dOrder").value=fmt(amt,4);
-    else if(ou!=="mEq"&&s.unit!=="mEq")$("dOrder").value=fmt(fromMg(toMg(amt,s.unit),ou),4)}dFormula()}
-function dFormula(){const s=dSetup(),o=num("dOrder"),ml=num("dMl"),name=$("dName").value.trim();
-  if(!s){$("dFormula").textContent="先填每支規格（量與 ml），就會自動算濃度。";return}
-  if(o!=null&&ml!=null){
-    if(dOrderInStockUnit()==null){$("dFormula").innerHTML="⚠️ mEq 與 mg／g 之間沒有固定換算（依藥物分子量與價數而定），請把醫囑單位改成與藥品規格相同再算。";return}
-    $("dFormula").innerHTML=`${name?`<b>${name}</b>：`:""}醫生開 <b>${fmt(o,4)} ${$("dOrderUnit").value}</b> ÷ 濃度 ${fmt(s.conc,4)} ${s.unit}/ml ＝ 抽 <b>${fmt(ml,3)} ml</b>`;
-  }else $("dFormula").textContent="輸入醫生開的劑量，就會換算成 ml。"}
-["dStockAmt","dStockVol","dCount","dDiluent","dName"].forEach(id=>$(id).addEventListener("input",dFromOrder));
-$("dStockUnit").addEventListener("change",dFromOrder);
-$("dOrder").addEventListener("input",dFromOrder);
-$("dOrderUnit").addEventListener("change",dFromOrder);
-$("dMl").addEventListener("input",dFromMl);
-$("dForm").addEventListener("click",e=>{if(e.target.tagName!=="BUTTON")return;
-  document.querySelectorAll("#dForm button").forEach(b=>b.classList.toggle("on",b===e.target));
-  $("dCountUnit").textContent=e.target.dataset.f});
-dShow();dFormula();
+/* 藥物計算：藥名 / 劑量 / ml數 / 幾支，任一欄位互動跳結果 */
+function dCalc(){
+  const name=$("dName").value.trim(),dose=num("dDose"),ml=num("dMl"),cnt=num("dCount");
+  if(dose==null||ml==null||!ml){$("dResult").textContent="填劑量與 ml 數，立刻算給你看";return}
+  const conc=dose/ml, c=cnt||1;
+  $("dResult").innerHTML=
+    `${name?`<b>${name}</b>　`:""}每 ml <b>${fmt(conc,3)} mg/ml</b><br>`+
+    `${fmt(c,2)} 支共 <b>${fmt(dose*c,3)} mg</b> ／ <b>${fmt(ml*c,2)} ml</b><br>`+
+    `抽 1 ml ＝ <b>${fmt(conc,3)} mg</b>　・　要 1 mg 抽 <b>${fmt(1/conc,3)} ml</b>`;
+}
+["dName","dDose","dMl","dCount"].forEach(id=>$(id).addEventListener("input",dCalc));
+dCalc();
 
-/* ---------- 血液氣體分析 ---------- */
-let aMode="read";
-$("aMode").addEventListener("click",e=>{if(e.target.tagName!=="BUTTON")return;
-  document.querySelectorAll("#aMode button").forEach(b=>b.classList.toggle("on",b===e.target));
-  aMode=e.target.dataset.m;aCalc()});
-["aPh","aCo2","aHco3","aNa","aCl","aAlb"].forEach(id=>$(id).addEventListener("input",aCalc));
+/* 點滴計算：什麼藥/幾mg、泡在哪/泡幾ml、IV with pump run（框框可填，互動計算） */
+function iCalc(){
+  const name=$("iName").value.trim(),mg=num("iMg"),fluid=$("iFluid").value.trim(),vol=num("iVol"),rate=num("iRate");
+  if(mg==null||!vol){$("iInfo").textContent="填幾 mg 與泡幾 ml，立刻算濃度";return}
+  const conc=mg/vol; // mg/ml
+  let s=`${name?`<b>${name}</b> `:""}${fmt(mg,3)} mg in ${fluid?fluid+" ":""}${fmt(vol,1)} ml<br>濃度 <b>${fmt(conc,4)} mg/ml</b>（${fmt(conc*1000,1)} mcg/ml）`;
+  if(rate!=null&&rate>0){
+    s+=`<br>run <b>${fmt(rate,2)} ml/h</b> ＝ <b>${fmt(conc*rate,4)} mg/h</b>（${fmt(conc*rate*1000/60,2)} mcg/min）`+
+       `<br>這一袋約跑 <b>${fmt(vol/rate,2)} 小時</b>`;
+  }
+  $("iInfo").innerHTML=s;
+}
+["iName","iMg","iFluid","iVol","iRate"].forEach(id=>$(id).addEventListener("input",iCalc));
+iCalc();
+
+/* 酸鹼值 */
 function aCalc(){
-  let ph=num("aPh"),co2=num("aCo2"),hco3=num("aHco3");
-  // Henderson–Hasselbalch: pH = 6.1 + log10(HCO3 / (0.03×PaCO2))
-  if(aMode==="hco3"&&ph!=null&&co2){hco3=0.03*co2*Math.pow(10,ph-6.1);$("aHco3").value=fmt(hco3,1)}
-  if(aMode==="ph"&&co2&&hco3!=null){ph=6.1+Math.log10(hco3/(0.03*co2));$("aPh").value=fmt(ph,2)}
-  const na=num("aNa"),cl=num("aCl"),alb=num("aAlb");
-  const pill=$("aPill"),ver=$("aVerdict"),exp=$("aExplain"),kv=$("aKv"),comp=$("aComp");
-  if(ph==null||co2==null||hco3==null){ver.textContent="請輸入 pH、PaCO₂、HCO₃⁻";exp.textContent="";kv.innerHTML="";pill.textContent="—";comp.textContent="";return}
+  const ph=num("aPh"),co2=num("aCo2"),hco3=num("aHco3"),na=num("aNa"),cl=num("aCl"),alb=num("aAlb");
+  const pill=$("aPill"),ver=$("aVerdict"),info=$("aInfo"),comp=$("aComp");
+  if(ph==null||co2==null||hco3==null){ver.textContent="請輸入 pH、PaCO₂、HCO₃⁻";info.textContent="";pill.textContent="—";comp.textContent="";return}
   const acid=ph<7.35,alk=ph>7.45;
   pill.textContent=acid?"酸中毒 (Acidemia)":alk?"鹼中毒 (Alkalemia)":"pH 正常範圍";
-  pill.className="pill"+(acid?" red":alk?" amber":"");
+  pill.className="pill"+(acid?" red":"");
   const metAcid=hco3<22,metAlk=hco3>26,respAcid=co2>45,respAlk=co2<35;
   let ag=null,agCorr=null;
   if(na!=null&&cl!=null){ag=na-cl-hco3;agCorr=alb!=null?ag+2.5*(4.0-alb):ag}
   const highAG=agCorr!=null&&agCorr>16;
-  let title="",explain="",compText="";
+  let title="",lines=[],compText="";
   if(metAcid&&(acid||!alk)){
     title=highAG?"高陰離子間隙代謝性酸中毒 (HAGMA)":(agCorr!=null?"正常陰離子間隙代謝性酸中毒 (NAGMA)":"代謝性酸中毒");
-    explain=highAG?"體內非揮發酸增加或重碳酸鹽流失，造成血液酸化。常見原因：乳酸酸中毒、酮酸中毒、腎衰竭、毒物（甲醇、乙二醇、水楊酸）等。"
-      :"HCO₃⁻ 下降造成酸化。正常 AG 時常見：腹瀉、腎小管酸中毒、大量生理食鹽水等。";
-    const expCo2=1.5*hco3+8;
-    compText=co2<expCo2-2?"代償：合併呼吸性鹼中毒":co2>expCo2+2?"代償：合併呼吸性酸中毒":"代償：呼吸代償適當";
-    kv.innerHTML=`<div>預期代償 (Winter's 公式)</div><div>PaCO₂ ≈ ${fmt(expCo2,1)} ± 2 mmHg</div>`;
+    const e=1.5*hco3+8;
+    compText=co2<e-2?"合併呼吸性鹼中毒":co2>e+2?"合併呼吸性酸中毒":"呼吸代償適當";
+    lines.push(`預期代償 Winter's：PaCO₂ ≈ <b>${fmt(e,1)} ± 2</b> mmHg`);
   }else if(metAlk&&(alk||!acid)){
-    title="代謝性鹼中毒";explain="HCO₃⁻ 上升造成鹼化。常見原因：嘔吐／鼻胃管引流、利尿劑、低血鉀等。";
-    const expCo2=40+0.7*(hco3-24);
-    compText=co2>expCo2+5?"代償：合併呼吸性酸中毒":co2<expCo2-5?"代償：合併呼吸性鹼中毒":"代償：呼吸代償適當";
-    kv.innerHTML=`<div>預期代償</div><div>PaCO₂ ≈ ${fmt(expCo2,1)} ± 5 mmHg</div>`;
+    title="代謝性鹼中毒";const e=40+0.7*(hco3-24);
+    compText=co2>e+5?"合併呼吸性酸中毒":co2<e-5?"合併呼吸性鹼中毒":"呼吸代償適當";
+    lines.push(`預期代償：PaCO₂ ≈ <b>${fmt(e,1)} ± 5</b> mmHg`);
   }else if(respAcid&&(acid||!alk)){
-    title="呼吸性酸中毒";explain="PaCO₂ 上升（換氣不足）造成酸化。常見原因：呼吸抑制、氣道阻塞、肺部疾病、神經肌肉問題等。";
+    title="呼吸性酸中毒";
     const acute=24+0.1*(co2-40),chronic=24+0.35*(co2-40);
-    compText=hco3>chronic+2?"代償：合併代謝性鹼中毒":hco3<acute-2?"代償：合併代謝性酸中毒":"代償：腎臟代償中";
-    kv.innerHTML=`<div>預期 HCO₃⁻（急性）</div><div>≈ ${fmt(acute,1)} mEq/L</div><div>預期 HCO₃⁻（慢性）</div><div>≈ ${fmt(chronic,1)} mEq/L</div>`;
+    compText=hco3>chronic+2?"合併代謝性鹼中毒":hco3<acute-2?"合併代謝性酸中毒":"腎臟代償中";
+    lines.push(`預期 HCO₃⁻ 急性 ≈ <b>${fmt(acute,1)}</b>、慢性 ≈ <b>${fmt(chronic,1)}</b> mEq/L`);
   }else if(respAlk&&(alk||!acid)){
-    title="呼吸性鹼中毒";explain="PaCO₂ 下降（過度換氣）造成鹼化。常見原因：疼痛、焦慮、發燒、敗血症早期、肝衰竭等。";
+    title="呼吸性鹼中毒";
     const acute=24-0.2*(40-co2),chronic=24-0.5*(40-co2);
-    compText=hco3<chronic-2?"代償：合併代謝性酸中毒":hco3>acute+2?"代償：合併代謝性鹼中毒":"代償：腎臟代償中";
-    kv.innerHTML=`<div>預期 HCO₃⁻（急性）</div><div>≈ ${fmt(acute,1)} mEq/L</div><div>預期 HCO₃⁻（慢性）</div><div>≈ ${fmt(chronic,1)} mEq/L</div>`;
-  }else{
-    title="未見明顯酸鹼失衡";explain="pH、PaCO₂、HCO₃⁻ 大致在正常範圍；仍請結合臨床症狀與趨勢判讀。";kv.innerHTML="";
-  }
+    compText=hco3<chronic-2?"合併代謝性酸中毒":hco3>acute+2?"合併代謝性鹼中毒":"腎臟代償中";
+    lines.push(`預期 HCO₃⁻ 急性 ≈ <b>${fmt(acute,1)}</b>、慢性 ≈ <b>${fmt(chronic,1)}</b> mEq/L`);
+  }else title="未見明顯酸鹼失衡";
   if(ag!=null){
-    kv.innerHTML+=`<div>Anion Gap（Na−Cl−HCO₃）</div><div>${fmt(ag,1)} mEq/L</div>`;
-    if(alb!=null)kv.innerHTML+=`<div>白蛋白校正 AG</div><div>${fmt(agCorr,1)} mEq/L</div>`;
+    lines.push(`Anion Gap <b>${fmt(ag,1)}</b>${alb!=null?`、白蛋白校正 <b>${fmt(agCorr,1)}</b>`:""} mEq/L`);
     if(highAG&&metAcid){const dr=(agCorr-12)/(24-hco3);
-      kv.innerHTML+=`<div>Delta Ratio</div><div>${fmt(dr,2)}${dr<0.8?"（合併 NAGMA）":dr>2?"（合併代謝性鹼中毒）":""}</div>`}
+      lines.push(`Delta Ratio <b>${fmt(dr,2)}</b>${dr<0.8?"（合併 NAGMA）":dr>2?"（合併代謝性鹼中毒）":""}`)}
   }
-  ver.textContent=title;exp.textContent=explain;comp.textContent=compText;
+  ver.textContent=title;comp.textContent=compText?"代償："+compText:"";info.innerHTML=lines.join("<br>");
 }
+["aPh","aCo2","aHco3","aNa","aCl","aAlb"].forEach(id=>$(id).addEventListener("input",aCalc));
 aCalc();
 </script>
 </body>
