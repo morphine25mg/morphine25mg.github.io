@@ -58,14 +58,14 @@ label{display:block;color:var(--mut);font-size:14px;font-weight:700;margin:0 0 5
       <div class="field white"><input id="dName" type="text" placeholder="自己輸入藥名"></div>
     </div>
     <div class="row" style="align-items:start">
-      <div class="box">
-        <h3>藥物基本資料</h3>
-        <label>每瓶劑量</label>
+      <div class="box grey">
+        <h3>藥物基本資料（1 支）</h3>
+        <label>每支劑量</label>
         <div class="field"><input id="dDose" type="number" inputmode="decimal" placeholder="0"><select id="dUnit"><option value="mg" selected>mg ▾</option><option value="mEq">mEq ▾</option><option value="g">g ▾</option><option value="unit">unit ▾</option><option value="mcg">mcg ▾</option></select></div>
-        <label>ml 數（每瓶）</label>
+        <label>ml 數（每支）</label>
         <div class="field"><input id="dMl" type="number" inputmode="decimal" placeholder="0"><span class="unit">ml</span></div>
-        <label>共幾瓶</label>
-        <div class="field"><input id="dCount" type="number" inputmode="decimal" value="1"><span class="unit">瓶</span></div>
+        <label>共幾支（固定）</label>
+        <div class="field"><input id="dCount" type="number" value="1" readonly tabindex="-1"><span class="unit">支</span></div>
       </div>
       <div class="box">
         <h3>要給的量</h3>
@@ -73,8 +73,8 @@ label{display:block;color:var(--mut);font-size:14px;font-weight:700;margin:0 0 5
         <div class="field"><input id="gDose" type="number" inputmode="decimal" placeholder="0"><span class="unit" id="gUnit">mg</span></div>
         <label>要給 ml 數</label>
         <div class="field"><input id="gMl" type="number" inputmode="decimal" placeholder="0"><span class="unit">ml</span></div>
-        <label>總共要給幾瓶</label>
-        <div class="field"><input id="gBottles" type="number" inputmode="decimal" step="0.1" placeholder="0.0"><span class="unit">瓶</span></div>
+        <label>總共要給幾支</label>
+        <div class="field"><input id="gBottles" type="number" inputmode="decimal" step="0.1" placeholder="0.0"><span class="unit">支</span></div>
       </div>
     </div>
     <div class="result"><div class="cap">換算過程</div><div class="info" id="dResult" style="font-size:15px">先把左邊基本資料填完，右邊就會換算</div></div>
@@ -154,7 +154,7 @@ let gAnchor="gDose";
 function dCalc(){
   const name=$("dName").value.trim(),dose=num("dDose"),ml=num("dMl"),cnt=num("dCount"),u=$("dUnit").value;
   $("gUnit").textContent=u;
-  if(dose==null||!ml){$("dResult").textContent="先把左邊基本資料填完（每瓶劑量、ml 數），右邊就會換算";return}
+  if(dose==null||!ml){$("dResult").textContent="先把左邊基本資料填完（每支劑量、ml 數），右邊就會換算";return}
   const conc=dose/ml;
   let gD=num("gDose"),gM=num("gMl"),gB=num("gBottles");
   if(gAnchor==="gDose"&&gD!=null){gM=gD/conc;gB=gM/ml}
@@ -164,12 +164,12 @@ function dCalc(){
   if(gM!=null&&gAnchor!=="gMl")$("gMl").value=fmt(gM,2);
   if(gB!=null&&gAnchor!=="gBottles")$("gBottles").value=(Math.round(gB*10)/10).toFixed(1);
   const c=cnt||1;
-  let s=`${name?`<b>${name}</b>　`:""}濃度 <b>${fmt(conc,3)} ${u}/ml</b>（每瓶 ${fmt(dose,3)} ${u}／${fmt(ml,2)} ml）<br>`+
-        `基本資料共 ${fmt(c,2)} 瓶 ＝ ${fmt(dose*c,3)} ${u}／${fmt(ml*c,2)} ml`;
+  let s=`${name?`<b>${name}</b>　`:""}濃度 <b>${fmt(conc,3)} ${u}/ml</b>（每支 ${fmt(dose,3)} ${u}／${fmt(ml,2)} ml）<br>`+
+        `基本資料 1 支 ＝ ${fmt(dose*c,3)} ${u}／${fmt(ml*c,2)} ml`;
   if(gD!=null&&gM!=null&&gB!=null)
     s+=`<br>換算：要給 <b>${fmt(gD,3)} ${u}</b> ÷ ${fmt(conc,3)} ${u}/ml ＝ 抽 <b>${fmt(gM,2)} ml</b>，`+
-       `等於 <b>${(Math.round(gB*10)/10).toFixed(1)} 瓶</b>（${fmt(gM,2)} ml ÷ 每瓶 ${fmt(ml,2)} ml）`;
-  else s+=`<br>右邊填任一欄（要給劑量／ml 數／瓶數），另外兩欄自動換算`;
+       `等於 <b>${(Math.round(gB*10)/10).toFixed(1)} 支</b>（${fmt(gM,2)} ml ÷ 每支 ${fmt(ml,2)} ml）`;
+  else s+=`<br>右邊填任一欄（要給劑量／ml 數／支數），另外兩欄自動換算`;
   $("dResult").innerHTML=s;
 }
 ["dName","dDose","dMl","dCount"].forEach(id=>$(id).addEventListener("input",dCalc));
@@ -217,7 +217,7 @@ function iCalc(fromRate){
     const hh=String(finish.getHours()).padStart(2,"0"),mm=String(finish.getMinutes()).padStart(2,"0");
     s+=`<br>run <b>${fmt(rate,2)} ml/h</b> ＝ <b>${fmt(c.perMl*rate,4)} ${c.unit}/h</b>`+
        (c.mcgMl!=null?`（${fmt(c.mcgMl*rate/60,2)} mcg/min）`:"")+
-       `<br>這一袋約滴 <b>${fmt(hrs,2)} 小時</b>，預計 <b>${day} ${hh}:${mm}</b> 滴完`;
+       `<br>這一袋約滴 <b>${fmt(hrs,2)} 小時</b>，預計 <span style="background:#e65100;color:#fff;font-weight:900;font-size:19px;padding:2px 10px;border-radius:999px">${day} ${hh}:${mm}</span> 滴完`;
   }
   const hrsIn=num("iHours");
   $("iTotal").value=(rate!=null&&hrsIn)?`${fmt(rate*hrsIn,0)} ml・${fmt(rate*hrsIn/vol,2)} 瓶`:"—";
@@ -271,16 +271,15 @@ function aCalc(){
   }
   ver.textContent=title;comp.textContent=compText?"代償："+compText:"";info.innerHTML=lines.join("<br>");
   const adv=[];
-  if(title.includes("HAGMA"))adv.push("查乳酸、酮體、腎功能與中毒原因（甲醇/乙二醇/水楊酸），治療原發原因；留意鉀離子與循環狀態。");
-  else if(title.includes("NAGMA"))adv.push("查腹瀉、腎小管酸中毒與輸液氯負荷，評估是否調整輸液種類。");
-  else if(title.includes("代謝性鹼中毒"))adv.push("查嘔吐/NG 引流、利尿劑與鉀/氯不足，補充氯與鉀並處理原發原因。");
-  else if(title.includes("呼吸性酸中毒"))adv.push("評估呼吸道、通氣與意識，必要時調整呼吸器設定並複查 ABG。");
-  else if(title.includes("呼吸性鹼中毒"))adv.push("查疼痛、焦慮、發燒、敗血症、肺栓塞等過度換氣原因。");
-  else adv.push("數值大致在範圍內，結合臨床狀況判讀，必要時追蹤複查。");
-  if(ph<7.2)adv.push("pH 偏低明顯，建議儘速通知醫師並密切監測。");
-  if(ph>7.55)adv.push("pH 偏高明顯，建議儘速通知醫師並密切監測。");
-  adv.push("以上為精選提示，不能取代醫師判斷。");
-  $("aAdvice").innerHTML="<b>精選處置建議</b><br>"+adv.join("<br>");
+  if(title.includes("HAGMA"))adv.push("找原因：乳酸、酮體、腎衰竭、中毒（甲醇/乙二醇/水楊酸）。","治療原發原因；NaHCO₃ 不常規給，僅 pH<7.1、高血鉀、三環抗憂鬱中毒時依醫囑考慮。","監測 K⁺、iCa²⁺、循環與呼吸代償。");
+  else if(title.includes("NAGMA"))adv.push("查腹瀉、RTA、大量 NS 氯負荷。","評估改用平衡輸液；補鹼依醫囑。");
+  else if(title.includes("代謝性鹼中毒"))adv.push("查嘔吐/NG 引流、利尿劑、低 K⁺/低 Cl⁻。","補 Cl⁻、K⁺，處理原發原因。");
+  else if(title.includes("呼吸性酸中毒"))adv.push("開呼吸道、給氧、輔助通氣；調整呼吸器增加分鐘通氣量。","查鎮靜藥、COPD、氣喘、神經肌肉原因；複查 ABG。");
+  else if(title.includes("呼吸性鹼中毒"))adv.push("查低氧、疼痛、焦慮、發燒、敗血症、PE、中樞原因。","先處理原發原因，勿抑制呼吸。");
+  else adv.push("無明顯酸鹼失衡，依臨床追蹤。");
+  if(ph<7.2)adv.push("pH<7.2：立即通知醫師，連續心電/血壓監測，備急救藥物與通氣設備。");
+  if(ph>7.55)adv.push("pH>7.55：立即通知醫師，監測 K⁺/iCa²⁺ 與心律。");
+  $("aAdvice").innerHTML="<b>處置（ACLS 2026）</b><br>"+adv.map(x=>"・"+x).join("<br>");
 }
 ["aPh","aCo2","aHco3","aNa","aCl","aAlb"].forEach(id=>$(id).addEventListener("input",aCalc));
 aCalc();
