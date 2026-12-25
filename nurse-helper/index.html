@@ -51,20 +51,33 @@ label{display:block;color:var(--mut);font-size:14px;font-weight:700;margin:0 0 5
     <button data-p="abg">酸鹼值</button>
   </nav>
 
-  <!-- 藥物計算（預設） -->
+  <!-- 藥物計算 -->
   <section class="panel on" id="drug">
-    <div><label>藥名</label>
-      <div class="field white"><input id="dName" type="text" placeholder="輸入藥名"></div></div>
-    <div><label>劑量（每支）</label>
-      <div class="field"><input id="dDose" type="number" inputmode="decimal" placeholder="0"><select id="dUnit"><option value="mg" selected>mg ▾</option><option value="mEq">mEq ▾</option><option value="g">g ▾</option><option value="unit">unit ▾</option><option value="mcg">mcg ▾</option></select></div></div>
-    <div><label>ml 數（每支）</label>
-      <div class="field"><input id="dMl" type="number" inputmode="decimal" placeholder="0"><span class="unit">ml</span></div></div>
-    <div><label>幾支</label>
-      <div class="field"><input id="dCount" type="number" inputmode="decimal" value="1"><span class="unit">支</span></div></div>
-    <div class="result">
-      <div class="cap">計算結果</div>
-      <div class="info" id="dResult" style="font-size:17px">填劑量與 ml 數，立刻算給你看</div>
+    <div>
+      <label>藥名</label>
+      <div class="field white"><input id="dName" type="text" placeholder="自己輸入藥名"></div>
     </div>
+    <div class="row" style="align-items:start">
+      <div class="box">
+        <h3>藥物基本資料</h3>
+        <label>每瓶劑量</label>
+        <div class="field"><input id="dDose" type="number" inputmode="decimal" placeholder="0"><select id="dUnit"><option value="mg" selected>mg ▾</option><option value="mEq">mEq ▾</option><option value="g">g ▾</option><option value="unit">unit ▾</option><option value="mcg">mcg ▾</option></select></div>
+        <label>ml 數（每瓶）</label>
+        <div class="field"><input id="dMl" type="number" inputmode="decimal" placeholder="0"><span class="unit">ml</span></div>
+        <label>共幾瓶</label>
+        <div class="field"><input id="dCount" type="number" inputmode="decimal" value="1"><span class="unit">瓶</span></div>
+      </div>
+      <div class="box">
+        <h3>要給的量</h3>
+        <label>要給劑量</label>
+        <div class="field"><input id="gDose" type="number" inputmode="decimal" placeholder="0"><span class="unit" id="gUnit">mg</span></div>
+        <label>要給 ml 數</label>
+        <div class="field"><input id="gMl" type="number" inputmode="decimal" placeholder="0"><span class="unit">ml</span></div>
+        <label>總共要給幾瓶</label>
+        <div class="field"><input id="gBottles" type="number" inputmode="decimal" step="0.1" placeholder="0.0"><span class="unit">瓶</span></div>
+      </div>
+    </div>
+    <div class="result"><div class="cap">換算過程</div><div class="info" id="dResult" style="font-size:15px">先把左邊基本資料填完，右邊就會換算</div></div>
   </section>
 
   <!-- 點滴計算 -->
@@ -94,6 +107,12 @@ label{display:block;color:var(--mut);font-size:14px;font-weight:700;margin:0 0 5
         <div class="big"><input id="iRate" type="number" inputmode="decimal" value="10.5"> <small>ml/h</small></div>
       </div>
     </div>
+    <div class="row">
+      <div><label>要滴多久（算總量）</label>
+        <div class="field"><input id="iHours" type="number" inputmode="decimal" value="24"><span class="unit">小時</span></div></div>
+      <div><label>這段時間總量</label>
+        <div class="field white"><input id="iTotal" type="text" readonly placeholder="—"></div></div>
+    </div>
     <div class="info" id="iInfo"></div>
   </section>
 
@@ -112,6 +131,7 @@ label{display:block;color:var(--mut);font-size:14px;font-weight:700;margin:0 0 5
       <div class="verdict" id="aVerdict">輸入數值後自動判讀</div>
       <div class="info" id="aInfo" style="text-align:left"></div>
     </div>
+    <div class="advice" id="aAdvice"></div>
   </section>
 
   <div class="note">輔助計算工具，給藥前請再核對醫囑與藥品規格（雙人核對）</div>
@@ -129,17 +149,32 @@ document.querySelector(".tabs").addEventListener("click",e=>{
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id===e.target.dataset.p));
 });
 
-/* 藥物計算：藥名 / 劑量 / ml數 / 幾支，任一欄位互動跳結果 */
+/* 藥物計算：左基本資料、右要給的量三欄互動 */
+let gAnchor="gDose";
 function dCalc(){
-  const name=$("dName").value.trim(),dose=num("dDose"),ml=num("dMl"),cnt=num("dCount");
-  if(dose==null||ml==null||!ml){$("dResult").textContent="填劑量與 ml 數，立刻算給你看";return}
-  const conc=dose/ml, c=cnt||1, u=$("dUnit").value;
-  $("dResult").innerHTML=
-    `${name?`<b>${name}</b>　`:""}每 ml <b>${fmt(conc,3)} ${u}/ml</b><br>`+
-    `${fmt(c,2)} 支共 <b>${fmt(dose*c,3)} ${u}</b> ／ <b>${fmt(ml*c,2)} ml</b><br>`+
-    `抽 1 ml ＝ <b>${fmt(conc,3)} ${u}</b>　・　要 1 ${u} 抽 <b>${fmt(1/conc,3)} ml</b>`;
+  const name=$("dName").value.trim(),dose=num("dDose"),ml=num("dMl"),cnt=num("dCount"),u=$("dUnit").value;
+  $("gUnit").textContent=u;
+  if(dose==null||!ml){$("dResult").textContent="先把左邊基本資料填完（每瓶劑量、ml 數），右邊就會換算";return}
+  const conc=dose/ml;
+  let gD=num("gDose"),gM=num("gMl"),gB=num("gBottles");
+  if(gAnchor==="gDose"&&gD!=null){gM=gD/conc;gB=gM/ml}
+  else if(gAnchor==="gMl"&&gM!=null){gD=gM*conc;gB=gM/ml}
+  else if(gAnchor==="gBottles"&&gB!=null){gM=gB*ml;gD=gM*conc}
+  if(gD!=null&&gAnchor!=="gDose")$("gDose").value=fmt(gD,3);
+  if(gM!=null&&gAnchor!=="gMl")$("gMl").value=fmt(gM,2);
+  if(gB!=null&&gAnchor!=="gBottles")$("gBottles").value=(Math.round(gB*10)/10).toFixed(1);
+  const c=cnt||1;
+  let s=`${name?`<b>${name}</b>　`:""}濃度 <b>${fmt(conc,3)} ${u}/ml</b>（每瓶 ${fmt(dose,3)} ${u}／${fmt(ml,2)} ml）<br>`+
+        `基本資料共 ${fmt(c,2)} 瓶 ＝ ${fmt(dose*c,3)} ${u}／${fmt(ml*c,2)} ml`;
+  if(gD!=null&&gM!=null&&gB!=null)
+    s+=`<br>換算：要給 <b>${fmt(gD,3)} ${u}</b> ÷ ${fmt(conc,3)} ${u}/ml ＝ 抽 <b>${fmt(gM,2)} ml</b>，`+
+       `等於 <b>${(Math.round(gB*10)/10).toFixed(1)} 瓶</b>（${fmt(gM,2)} ml ÷ 每瓶 ${fmt(ml,2)} ml）`;
+  else s+=`<br>右邊填任一欄（要給劑量／ml 數／瓶數），另外兩欄自動換算`;
+  $("dResult").innerHTML=s;
 }
-["dName","dDose","dMl","dCount","dUnit"].forEach(id=>$(id).addEventListener("input",dCalc));
+["dName","dDose","dMl","dCount"].forEach(id=>$(id).addEventListener("input",dCalc));
+$("dUnit").addEventListener("change",dCalc);
+["gDose","gMl","gBottles"].forEach(id=>$(id).addEventListener("input",()=>{gAnchor=id;dCalc()}));
 dCalc();
 
 /* 點滴計算：什麼藥/幾mg、泡在哪/泡幾ml、體重、Dose、IV with pump run 全部互動 */
@@ -163,7 +198,10 @@ function iCalc(fromRate){
   const name=$("iName").value.trim(),amt=num("iMg"),fluid=$("iFluid").value.trim(),vol=num("iVol");
   const c=iConc();
   $("iConc").innerHTML=c?`濃度 <b>${fmt(c.perMl,4)} ${c.unit}/ml</b>${c.mcgMl!=null&&c.unit!=="mcg"?`（${fmt(c.mcgMl,1)} mcg/ml）`:""}`:"";
-  if(!c){$("iInfo").textContent="填幾 mg 與泡幾 ml，立刻算濃度";return}
+  if(!c){const r=num("iRate"),h=num("iHours");
+    $("iTotal").value=(r&&h&&vol)?`${fmt(r*h,0)} ml・${fmt(r*h/vol,2)} 瓶`:"—";
+    $("iInfo").innerHTML=(r&&vol)?`${fluid?`<b>${fluid}</b> `:""}run <b>${fmt(r,1)} ml/h</b>，${fmt(h||24,0)} 小時共 <b>${fmt(r*(h||24),0)} ml</b>，約 <b>${fmt(r*(h||24)/vol,2)} 瓶</b>（每瓶 ${fmt(vol,0)} ml）<br>這一瓶約滴 <b>${fmt(vol/r,2)} 小時</b>`:"填泡幾 ml 與 run 流速，立刻算總量";
+    return}
   if(fromRate){setDoseFromRate(num("iRate"))}
   else{const ph=dosePerHr();let rate=null;
     if(ph&&ph.mcgHr!=null&&c.mcgMl)rate=ph.mcgHr/c.mcgMl;
@@ -181,9 +219,12 @@ function iCalc(fromRate){
        (c.mcgMl!=null?`（${fmt(c.mcgMl*rate/60,2)} mcg/min）`:"")+
        `<br>這一袋約滴 <b>${fmt(hrs,2)} 小時</b>，預計 <b>${day} ${hh}:${mm}</b> 滴完`;
   }
+  const hrsIn=num("iHours");
+  $("iTotal").value=(rate!=null&&hrsIn)?`${fmt(rate*hrsIn,0)} ml・${fmt(rate*hrsIn/vol,2)} 瓶`:"—";
+  if(rate!=null&&hrsIn)s+=`<br>${fmt(hrsIn,1)} 小時共 <b>${fmt(rate*hrsIn,0)} ml</b>，約 <b>${fmt(rate*hrsIn/vol,2)} 瓶</b>（每瓶 ${fmt(vol,0)} ml）`;
   $("iInfo").innerHTML=s;
 }
-["iName","iMg","iFluid","iVol","iWt","iDose"].forEach(id=>$(id).addEventListener("input",()=>iCalc(false)));
+["iName","iMg","iFluid","iVol","iWt","iDose","iHours"].forEach(id=>$(id).addEventListener("input",()=>iCalc(false)));
 $("iUnit").addEventListener("change",()=>iCalc(false));
 $("iDoseUnit").addEventListener("change",()=>iCalc(true)); // 換劑量單位保持流速、換算劑量
 $("iRate").addEventListener("input",()=>iCalc(true));
@@ -229,6 +270,17 @@ function aCalc(){
       lines.push(`Delta Ratio <b>${fmt(dr,2)}</b>${dr<0.8?"（合併 NAGMA）":dr>2?"（合併代謝性鹼中毒）":""}`)}
   }
   ver.textContent=title;comp.textContent=compText?"代償："+compText:"";info.innerHTML=lines.join("<br>");
+  const adv=[];
+  if(title.includes("HAGMA"))adv.push("查乳酸、酮體、腎功能與中毒原因（甲醇/乙二醇/水楊酸），治療原發原因；留意鉀離子與循環狀態。");
+  else if(title.includes("NAGMA"))adv.push("查腹瀉、腎小管酸中毒與輸液氯負荷，評估是否調整輸液種類。");
+  else if(title.includes("代謝性鹼中毒"))adv.push("查嘔吐/NG 引流、利尿劑與鉀/氯不足，補充氯與鉀並處理原發原因。");
+  else if(title.includes("呼吸性酸中毒"))adv.push("評估呼吸道、通氣與意識，必要時調整呼吸器設定並複查 ABG。");
+  else if(title.includes("呼吸性鹼中毒"))adv.push("查疼痛、焦慮、發燒、敗血症、肺栓塞等過度換氣原因。");
+  else adv.push("數值大致在範圍內，結合臨床狀況判讀，必要時追蹤複查。");
+  if(ph<7.2)adv.push("pH 偏低明顯，建議儘速通知醫師並密切監測。");
+  if(ph>7.55)adv.push("pH 偏高明顯，建議儘速通知醫師並密切監測。");
+  adv.push("以上為精選提示，不能取代醫師判斷。");
+  $("aAdvice").innerHTML="<b>精選處置建議</b><br>"+adv.join("<br>");
 }
 ["aPh","aCo2","aHco3","aNa","aCl","aAlb"].forEach(id=>$(id).addEventListener("input",aCalc));
 aCalc();
