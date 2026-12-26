@@ -96,7 +96,7 @@ label{display:block;color:var(--mut);font-size:14px;font-weight:700;margin:0 0 5
     </div>
     <div class="row">
       <div><label>體重</label>
-        <div class="field"><input id="iWt" type="number" inputmode="decimal" value="70"><span class="unit">kg</span></div></div>
+        <div class="field grey"><input id="iWt" type="number" inputmode="decimal" value="70"><span class="unit">kg</span></div></div>
       <div><label>Dose 劑量</label>
         <div class="field"><input id="iDose" type="number" inputmode="decimal" value="0.4"><select id="iDoseUnit"><option value="mcg/kg/min" selected>mcg/kg/min ▾</option><option value="mcg/kg/hr">mcg/kg/hr ▾</option><option value="ng/kg/min">ng/kg/min ▾</option><option value="mg/hr">mg/hr ▾</option><option value="mcg/min">mcg/min ▾</option><option value="unit/hr">unit/hr ▾</option><option value="mEq/hr">mEq/hr ▾</option></select></div></div>
     </div>
@@ -109,7 +109,7 @@ label{display:block;color:var(--mut);font-size:14px;font-weight:700;margin:0 0 5
     </div>
     <div class="row">
       <div><label>要滴多久（算總量）</label>
-        <div class="field"><input id="iHours" type="number" inputmode="decimal" value="24"><span class="unit">小時</span></div></div>
+        <div class="field grey"><input id="iHours" type="number" inputmode="decimal" value="24"><span class="unit">小時</span></div></div>
       <div><label>這段時間總量</label>
         <div class="field white"><input id="iTotal" type="text" readonly placeholder="—"></div></div>
     </div>
@@ -122,9 +122,6 @@ label{display:block;color:var(--mut);font-size:14px;font-weight:700;margin:0 0 5
       <div><label>pH（7.35–7.45）</label><div class="field"><input id="aPh" type="number" inputmode="decimal" step="0.01" value="7.28"></div></div>
       <div><label>PaCO₂（35–45）</label><div class="field"><input id="aCo2" type="number" inputmode="decimal" value="26"><span class="unit">mmHg</span></div></div>
       <div><label>HCO₃⁻（22–26）</label><div class="field"><input id="aHco3" type="number" inputmode="decimal" value="12"><span class="unit">mEq/L</span></div></div>
-      <div><label>Na⁺（選填）</label><div class="field"><input id="aNa" type="number" inputmode="decimal" value="140"></div></div>
-      <div><label>Cl⁻（選填）</label><div class="field"><input id="aCl" type="number" inputmode="decimal" value="102"></div></div>
-      <div><label>白蛋白（選填）</label><div class="field"><input id="aAlb" type="number" inputmode="decimal" step="0.1" value="4.0"><span class="unit">g/dL</span></div></div>
     </div>
     <div class="result" style="text-align:left">
       <span class="pill" id="aPill">—</span> <span style="float:right;color:var(--mut);font-weight:700;font-size:13px" id="aComp"></span>
@@ -233,7 +230,7 @@ iCalc(false);
 
 /* 酸鹼值 */
 function aCalc(){
-  const ph=num("aPh"),co2=num("aCo2"),hco3=num("aHco3"),na=num("aNa"),cl=num("aCl"),alb=num("aAlb");
+  const ph=num("aPh"),co2=num("aCo2"),hco3=num("aHco3"),na=null,cl=null,alb=null;
   const pill=$("aPill"),ver=$("aVerdict"),info=$("aInfo"),comp=$("aComp");
   if(ph==null||co2==null||hco3==null){ver.textContent="請輸入 pH、PaCO₂、HCO₃⁻";info.textContent="";pill.textContent="—";comp.textContent="";return}
   const acid=ph<7.35,alk=ph>7.45;
@@ -271,7 +268,7 @@ function aCalc(){
   }
   ver.textContent=title;comp.textContent=compText?"代償："+compText:"";info.innerHTML=lines.join("<br>");
   const adv=[];
-  if(title.includes("HAGMA"))adv.push("找原因：乳酸、酮體、腎衰竭、中毒（甲醇/乙二醇/水楊酸）。","治療原發原因；NaHCO₃ 不常規給，僅 pH<7.1、高血鉀、三環抗憂鬱中毒時依醫囑考慮。","監測 K⁺、iCa²⁺、循環與呼吸代償。");
+  if(title.includes("HAGMA")||title==="代謝性酸中毒")adv.push("找原因：乳酸、酮體、腎衰竭、中毒（甲醇/乙二醇/水楊酸）。","治療原發原因；NaHCO₃ 不常規給，僅 pH<7.1、高血鉀、三環抗憂鬱中毒時依醫囑考慮。","監測 K⁺、iCa²⁺、循環與呼吸代償。");
   else if(title.includes("NAGMA"))adv.push("查腹瀉、RTA、大量 NS 氯負荷。","評估改用平衡輸液；補鹼依醫囑。");
   else if(title.includes("代謝性鹼中毒"))adv.push("查嘔吐/NG 引流、利尿劑、低 K⁺/低 Cl⁻。","補 Cl⁻、K⁺，處理原發原因。");
   else if(title.includes("呼吸性酸中毒"))adv.push("開呼吸道、給氧、輔助通氣；調整呼吸器增加分鐘通氣量。","查鎮靜藥、COPD、氣喘、神經肌肉原因；複查 ABG。");
@@ -281,7 +278,7 @@ function aCalc(){
   if(ph>7.55)adv.push("pH>7.55：立即通知醫師，監測 K⁺/iCa²⁺ 與心律。");
   $("aAdvice").innerHTML="<b>處置（ACLS 2026）</b><br>"+adv.map(x=>"・"+x).join("<br>");
 }
-["aPh","aCo2","aHco3","aNa","aCl","aAlb"].forEach(id=>$(id).addEventListener("input",aCalc));
+["aPh","aCo2","aHco3"].forEach(id=>$(id).addEventListener("input",aCalc));
 aCalc();
 </script>
 </body>
